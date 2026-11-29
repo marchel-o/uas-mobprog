@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/home/screen.dart';
+import 'package:flutter_application_3/library/library_page.dart';
+import 'package:flutter_application_3/search/search_page.dart';
 import 'package:flutter_application_3/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter_application_3/pages/profile_page.dart';
 
@@ -15,8 +17,8 @@ class _MainScreenState extends State<MainScreen> {
   
   final List<Widget> _pages = [
     HomeScreen(),
-    const PlaceholderPage(title: 'Search'),
-    const PlaceholderPage(title: 'Library'),
+    const SearchPage(),
+    const LibraryPage(),
     const ProfilePage(),
   ];
 

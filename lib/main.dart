@@ -45,16 +45,3 @@ class _Gate extends StatelessWidget {
     );
   }
 }
-
-class CurrentScreen extends StatelessWidget {
-  const CurrentScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: HomeScreen()
-      ),
-    );
-  }
-}
