@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/home/show_options_modal.dart';
 
 class HomeMostReplayed extends StatelessWidget{
   final List mostReplayed;
@@ -75,7 +76,14 @@ class HomeMostReplayed extends StatelessWidget{
                     padding: const EdgeInsets.all(4),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  onPressed: () { },
+                  onPressed: () { 
+                    showSongOptionsModal(
+                      context,
+                      title: song['title'],
+                      artist: song['artist'],
+                      // imageUrl: song[]
+                    );
+                  },
                 ),
               ],
             ),
