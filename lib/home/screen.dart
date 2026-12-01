@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_3/home/made_for_you.dart';
-import 'package:flutter_application_3/home/most_replayed.dart';
-import 'package:flutter_application_3/home/recent_playlist.dart';
+import 'package:flutter_application_3/home/card_list.dart';
+import 'package:flutter_application_3/home/song_list.dart';
+import 'package:flutter_application_3/home/tile_list.dart';
 import 'package:flutter_application_3/home/topbar.dart';
 
 class HomeScreen extends StatelessWidget{
@@ -29,13 +29,19 @@ class HomeScreen extends StatelessWidget{
       {'title': 'Semua'},
       {'title': 'Musik'},
       {'title': 'Podcast'},
-      {'title': 'Buku Audio'},
     ];
 
     final mostReplayed = [
-      {'title': "A Sorrowful Reunion", 'artist': 'Reality Club', 'saved': false},
-      {'title': "Anything You Want", 'artist': 'Reality Club', 'saved': true},
-      {'title': "3008", 'artist': 'Childish Gambino', 'saved': true},
+      {'title': 'A Sorrowful Reunion', 'artist': 'Reality Club', 'saved': false},
+      {'title': 'Anything You Want', 'artist': 'Reality Club', 'saved': true},
+      {'title': '3008', 'artist': 'Childish Gambino', 'saved': true},
+    ];
+
+    final podcasts = [
+      {'title': 'Ketika Vior Dipuji Dokter', 'subtitle': 'Nov 28, 59 min'},
+      {'title': '901 Jaga Malam Penuh Horror!!!', 'subtitle': 'Nov 28, 73 min'},
+      {'title': '"Love, oh, Love" Normanela Talks', 'subtitle': 'Nov 27, 84 min'},
+      {'title': 'MARKIMPUL BERSAMA BIBI UPIE', 'subtitle': 'Nov 25, 35 min'},
     ];
 
     return ListView(
@@ -45,7 +51,7 @@ class HomeScreen extends StatelessWidget{
 
         const SizedBox(height: 16),
 
-        HomeRecentPlaylist(recentPlaylists: recentPlaylists),
+        TileList(playlist: recentPlaylists),
 
         const SizedBox(height: 28),
 
@@ -60,7 +66,7 @@ class HomeScreen extends StatelessWidget{
 
         const SizedBox(height: 14),
 
-        HomeMadeForYou(madeForYou: madeForYou),
+        CardList(playlist: madeForYou),
 
         const SizedBox(height: 28),
 
@@ -75,7 +81,22 @@ class HomeScreen extends StatelessWidget{
 
         const SizedBox(height: 14),
 
-        HomeMostReplayed(mostReplayed: mostReplayed),
+        SongList(playlist: mostReplayed),
+
+        const SizedBox(height: 28),
+
+        const Text(
+          'Episodes you might like',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+
+        const SizedBox(height: 14),
+        
+        CardList(playlist: podcasts),
       ],
     );
   }

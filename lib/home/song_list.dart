@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/home/show_options_modal.dart';
 
-class HomeMostReplayed extends StatelessWidget{
-  final List mostReplayed;
+class SongList extends StatelessWidget{
+  final List playlist;
 
-  const HomeMostReplayed({
+  const SongList({
     super.key, 
-    required this.mostReplayed,
+    required this.playlist,
   });
 
   @override
@@ -14,10 +14,10 @@ class HomeMostReplayed extends StatelessWidget{
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: mostReplayed.length,
+      itemCount: playlist.length,
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
-        final song = mostReplayed[index];
+        final song = playlist[index];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
