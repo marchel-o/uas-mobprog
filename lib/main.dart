@@ -15,6 +15,12 @@ Future<void> main() async {
     publishableKey: dotenv.env['PUBLISHABLE_KEY']!,
   );
 
+  final supabase = Supabase.instance.client;
+
+  if (supabase.auth.currentSession == null) {
+    await supabase.auth.signInAnonymously();
+  }
+
   runApp(const SpotifyCloneApp());
 }
 

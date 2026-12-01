@@ -13,3 +13,22 @@ alter table songs enable row level security;
 
 create policy "Public read songs" on songs for select using (true);
 create policy "Public update songs" on songs for update using (true);
+grant select on table public.songs to anon, authenticated;
+
+
+
+create table user_saved_songs (
+  user_id uuid references auth.users(id) on delete cascade,
+  song_id uuid references songs(id) on delete cascade,
+  created_at timestamp with time zone default now(),
+  primary key (user_id, song_id)
+);
+
+alter table user_saved_songs enable row level security;
+
+create policy "Manage own saved songs"
+on user_saved_songs
+for all
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+grant all on table public.user_saved_songs to authenticated;
