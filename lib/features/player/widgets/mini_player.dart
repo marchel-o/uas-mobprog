@@ -57,7 +57,6 @@ class MiniPlayer extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: PlayerTheme.fontFamily,
                                   color: PlayerTheme.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -79,7 +78,6 @@ class MiniPlayer extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          fontFamily: PlayerTheme.fontFamily,
                                           color: PlayerTheme.textSecondary,
                                           fontSize: 12,
                                         ),
@@ -93,7 +91,6 @@ class MiniPlayer extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontFamily: PlayerTheme.fontFamily,
                                     color: PlayerTheme.textSecondary,
                                     fontSize: 12,
                                   ),

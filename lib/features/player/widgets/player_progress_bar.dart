@@ -40,7 +40,6 @@ class _PlayerProgressBarState extends State<PlayerProgressBar> {
     final remaining = Duration(milliseconds: (maxMs - currentMs).round());
 
     const timeStyle = TextStyle(
-      fontFamily: PlayerTheme.fontFamily,
       color: PlayerTheme.textSecondary,
       fontSize: 12,
       fontFeatures: [FontFeature.tabularFigures()],

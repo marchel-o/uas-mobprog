@@ -30,7 +30,6 @@ class SongInfoHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: PlayerTheme.fontFamily,
                   color: PlayerTheme.white,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -42,7 +41,6 @@ class SongInfoHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: PlayerTheme.fontFamily,
                   color: PlayerTheme.textSecondary,
                   fontSize: 16,
                 ),

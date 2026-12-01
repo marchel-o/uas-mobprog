@@ -33,74 +33,118 @@ class NowPlayingPage extends StatelessWidget {
             listenable: provider,
             builder: (context, _) {
               final song = provider.currentSong;
-              return Column(
-                children: [
-                  _Header(albumTitle: song?.albumTitle),
-                  if (song == null)
-                    const Expanded(child: _EmptyState())
-                  else
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final side =
-                                      constraints.maxWidth <
-                                          constraints.maxHeight
-                                      ? constraints.maxWidth
-                                      : constraints.maxHeight;
-                                  return Center(
-                                    child: SizedBox(
-                                      width: side,
-                                      height: side,
-                                      child: AlbumArtDisplay(
-                                        coverUrl: song.coverUrl,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-                            SongInfoHeader(
-                              title: song.title,
-                              artistName: song.artistName,
-                              isFavorite: isFavorite?.call(song) ?? false,
-                              onFavoriteToggle: () =>
-                                  onFavoriteToggle?.call(song),
-                            ),
-                            if (provider.error != null)
-                              _ErrorBanner(message: provider.error!),
-                            const SizedBox(height: 8),
-                            PlayerProgressBar(
-                              position: provider.position,
-                              duration: provider.duration,
-                              onSeek: provider.seek,
-                            ),
-                            const SizedBox(height: 16),
-                            ShuffleRepeatButtons(
-                              shuffleOn: provider.shuffleOn,
-                              repeatMode: provider.repeatMode,
-                              onShuffle: provider.toggleShuffle,
-                              onRepeat: provider.cycleRepeat,
-                              centerControls: PlayerControls(
-                                isPlaying: provider.isPlaying,
-                                isBuffering: provider.isBuffering,
-                                hasPrevious: provider.hasPrevious,
-                                hasNext: provider.hasNext,
-                                onPlayPause: provider.togglePlay,
-                                onPrevious: provider.previous,
-                                onNext: provider.next,
-                              ),
-                            ),
-                          ],
-                        ),
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  if (song == null) {
+                    return const Column(
+                      children: [
+                        _Header(albumTitle: null),
+                        Expanded(child: _EmptyState()),
+                      ],
+                    );
+                  }
+                  final controls = <Widget>[
+                    SongInfoHeader(
+                      title: song.title,
+                      artistName: song.artistName,
+                      isFavorite: isFavorite?.call(song) ?? false,
+                      onFavoriteToggle: () => onFavoriteToggle?.call(song),
+                    ),
+                    if (provider.error != null)
+                      _ErrorBanner(message: provider.error!),
+                    const SizedBox(height: 8),
+                    PlayerProgressBar(
+                      position: provider.position,
+                      duration: provider.duration,
+                      onSeek: provider.seek,
+                    ),
+                    const SizedBox(height: 16),
+                    ShuffleRepeatButtons(
+                      shuffleOn: provider.shuffleOn,
+                      repeatMode: provider.repeatMode,
+                      onShuffle: provider.toggleShuffle,
+                      onRepeat: provider.cycleRepeat,
+                      centerControls: PlayerControls(
+                        isPlaying: provider.isPlaying,
+                        isBuffering: provider.isBuffering,
+                        hasPrevious: provider.hasPrevious,
+                        hasNext: provider.hasNext,
+                        onPlayPause: provider.togglePlay,
+                        onPrevious: provider.previous,
+                        onNext: provider.next,
                       ),
                     ),
-                ],
+                  ];
+                  if (constraints.maxHeight < 480) {
+                    final availableWidth = constraints.maxWidth > 48
+                        ? constraints.maxWidth - 48
+                        : 0.0;
+                    final target = (constraints.maxHeight * 0.45).clamp(
+                      120.0,
+                      240.0,
+                    );
+                    final side = target < availableWidth
+                        ? target
+                        : availableWidth;
+                    return SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          _Header(albumTitle: song.albumTitle),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  width: side,
+                                  height: side,
+                                  child: AlbumArtDisplay(
+                                    coverUrl: song.coverUrl,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                ...controls,
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      _Header(albumTitle: song.albumTitle),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: LayoutBuilder(
+                                  builder: (context, box) {
+                                    final side = box.maxWidth < box.maxHeight
+                                        ? box.maxWidth
+                                        : box.maxHeight;
+                                    return Center(
+                                      child: SizedBox(
+                                        width: side,
+                                        height: side,
+                                        child: AlbumArtDisplay(
+                                          coverUrl: song.coverUrl,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              ...controls,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               );
             },
           ),
@@ -135,7 +179,6 @@ class _Header extends StatelessWidget {
                 const Text(
                   'SEDANG DIPUTAR DARI',
                   style: TextStyle(
-                    fontFamily: PlayerTheme.fontFamily,
                     color: PlayerTheme.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -149,7 +192,6 @@ class _Header extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: PlayerTheme.fontFamily,
                       color: PlayerTheme.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -178,11 +220,7 @@ class _EmptyState extends StatelessWidget {
     return const Center(
       child: Text(
         'Belum ada lagu yang diputar',
-        style: TextStyle(
-          fontFamily: PlayerTheme.fontFamily,
-          color: PlayerTheme.textSecondary,
-          fontSize: 16,
-        ),
+        style: TextStyle(color: PlayerTheme.textSecondary, fontSize: 16),
       ),
     );
   }
@@ -211,7 +249,6 @@ class _ErrorBanner extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: PlayerTheme.fontFamily,
                 color: PlayerTheme.textSecondary,
                 fontSize: 13,
               ),

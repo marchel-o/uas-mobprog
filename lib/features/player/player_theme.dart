@@ -12,6 +12,4 @@ class PlayerTheme {
   static const Color textSecondary = Color(0xFFB3B3B3);
   static const Color inactiveTrack = Color(0xFF535353);
   static const Color gradientTop = Color(0xFF2E2E2E);
-
-  static const String? fontFamily = null;
 }
