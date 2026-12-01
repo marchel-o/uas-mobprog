@@ -4,12 +4,34 @@ void showSongOptionsModal(
   BuildContext context, {
   required String title,
   required String artist,
+  required bool isSaved,
+  required void Function() toggleSaveSong,
 }) {
   final options = [
-    (Icons.add_circle_outline, "Tambahkan ke playlist"),
-    (Icons.favorite_border, "Sukai lagu"),
-    (Icons.person_outline, "Lihat artis"),
-    (Icons.share_outlined, "Bagikan"),
+    (
+      Icons.add_circle_outline,
+      Colors.white,
+      "Tambahkan ke playlist",
+      () {},
+    ),
+    (
+      isSaved ? Icons.favorite : Icons.favorite_border,
+      isSaved ? Colors.red : Colors.white,
+      isSaved ? "Hapus dari suka" : "Sukai lagu",
+      () => toggleSaveSong(),
+    ),
+    (
+      Icons.person_outline,
+     Colors.white,
+      "Lihat artis",
+      () {},
+    ),
+    (
+      Icons.share_outlined,
+      Colors.white,
+      "Bagikan",
+      () {},
+    ),
   ];
 
   showModalBottomSheet(
@@ -71,15 +93,19 @@ void showSongOptionsModal(
                 ),
               ),
 
-              const Divider(color: Colors.white12, height: 24),
+              const Divider(color: Colors.white12, height: 26),
 
-              for (final (icon, text) in options)
+              for (final (icon, color, text, func) in options)
                 ListTile(
-                  leading: Icon(icon, color: Colors.white),
+                  leading: Icon(icon, color: color),
                   title: Text(
                     text,
                     style: TextStyle(color: Colors.white),
                   ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    func();
+                  },
                 ),
             ],
           ),

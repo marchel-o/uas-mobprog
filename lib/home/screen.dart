@@ -81,7 +81,7 @@ class HomeScreen extends StatelessWidget{
 
         const SizedBox(height: 14),
 
-        SongList(playlist: mostReplayed),
+        SongList(),
 
         const SizedBox(height: 28),
 
