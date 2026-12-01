@@ -135,7 +135,6 @@ class _Header extends StatelessWidget {
                 const Text(
                   'SEDANG DIPUTAR DARI',
                   style: TextStyle(
-                    fontFamily: PlayerTheme.fontFamily,
                     color: PlayerTheme.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -149,7 +148,6 @@ class _Header extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: PlayerTheme.fontFamily,
                       color: PlayerTheme.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -178,11 +176,7 @@ class _EmptyState extends StatelessWidget {
     return const Center(
       child: Text(
         'Belum ada lagu yang diputar',
-        style: TextStyle(
-          fontFamily: PlayerTheme.fontFamily,
-          color: PlayerTheme.textSecondary,
-          fontSize: 16,
-        ),
+        style: TextStyle(color: PlayerTheme.textSecondary, fontSize: 16),
       ),
     );
   }
@@ -211,7 +205,6 @@ class _ErrorBanner extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: PlayerTheme.fontFamily,
                 color: PlayerTheme.textSecondary,
                 fontSize: 13,
               ),
