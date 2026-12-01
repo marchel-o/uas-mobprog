@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-class HomeMadeForYou extends StatelessWidget{
-  final List madeForYou;
+class CardList extends StatelessWidget{
+  final List playlist;
   
-  const HomeMadeForYou({
+  const CardList({
     super.key, 
-    required this.madeForYou
+    required this.playlist
   });
 
   @override
@@ -14,10 +14,10 @@ class HomeMadeForYou extends StatelessWidget{
       height: 200,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: madeForYou.length,
+        itemCount: playlist.length,
         separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
-          final mix = madeForYou[index];
+          final mix = playlist[index];
           return SizedBox(
             width: 145,
             child: Column(

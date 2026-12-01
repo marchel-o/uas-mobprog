@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-class HomeRecentPlaylist extends StatelessWidget {
-  final List recentPlaylists;
+class TileList extends StatelessWidget {
+  final List playlist;
   
-  const HomeRecentPlaylist({
+  const TileList({
     super.key,
-    required this.recentPlaylists,
+    required this.playlist,
   });
 
   @override
@@ -13,7 +13,7 @@ class HomeRecentPlaylist extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: recentPlaylists.length,
+      itemCount: playlist.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         childAspectRatio: 3.1,
@@ -21,7 +21,7 @@ class HomeRecentPlaylist extends StatelessWidget {
         mainAxisSpacing: 12,
       ),
       itemBuilder: (context, index) {
-        final item = recentPlaylists[index];
+        final item = playlist[index];
         return Container(
           decoration: BoxDecoration(
             color: const Color(0xFF282828),
