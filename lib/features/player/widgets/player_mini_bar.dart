@@ -17,6 +17,7 @@ class PlayerMiniBar extends StatefulWidget {
 
 class _PlayerMiniBarState extends State<PlayerMiniBar> {
   final ValueNotifier<int> _widgetVersion = ValueNotifier(0);
+  bool _opening = false;
 
   @override
   void didUpdateWidget(PlayerMiniBar oldWidget) {
@@ -33,34 +34,39 @@ class _PlayerMiniBarState extends State<PlayerMiniBar> {
   }
 
   void _openNowPlaying() {
-    Navigator.of(context, rootNavigator: true).push(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 300),
-        reverseTransitionDuration: const Duration(milliseconds: 250),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            ListenableBuilder(
-              listenable: _widgetVersion,
-              builder: (context, _) => NowPlayingPage(
-                isFavorite: widget.isFavorite,
-                onFavoriteToggle: widget.onFavoriteToggle,
-              ),
-            ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 1),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          );
-        },
-      ),
-    );
+    if (_opening) return;
+    _opening = true;
+    Navigator.of(context, rootNavigator: true)
+        .push(
+          PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 300),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                ListenableBuilder(
+                  listenable: _widgetVersion,
+                  builder: (context, _) => NowPlayingPage(
+                    isFavorite: widget.isFavorite,
+                    onFavoriteToggle: widget.onFavoriteToggle,
+                  ),
+                ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1),
+                      end: Offset.zero,
+                    ).animate(curved),
+                    child: child,
+                  );
+                },
+          ),
+        )
+        .whenComplete(() => _opening = false);
   }
 
   @override

@@ -208,9 +208,11 @@ class PlayerProvider extends ChangeNotifier {
   }
 
   Future<void> _onCompleted() async {
+    final token = _token;
     if (_repeatMode == PlayerRepeatMode.one) {
       await seek(Duration.zero);
-      unawaited(_play(_token));
+      if (token != _token) return;
+      unawaited(_play(token));
       return;
     }
     if (hasNext) {
@@ -218,6 +220,7 @@ class PlayerProvider extends ChangeNotifier {
       return;
     }
     await _audio.pause();
+    if (token != _token) return;
     await seek(Duration.zero);
   }
 
