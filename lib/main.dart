@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_3/home/screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_application_3/pages/login_page.dart';
 import 'package:flutter_application_3/pages/main_screen.dart';
 import 'package:flutter_application_3/services/auth_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await dotenv.load(fileName: ".env");
+
+  await Supabase.initialize(
+    url: dotenv.env['URL']!,
+    publishableKey: dotenv.env['PUBLISHABLE_KEY']!,
+  );
+
   runApp(const SpotifyCloneApp());
 }
 
