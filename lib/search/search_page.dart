@@ -166,14 +166,33 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _buildBrowse() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_recent.isNotEmpty) ...[
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_recent.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                'Pencarian terakhir',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            for (final keyword in _recent.take(3))
+              RecentSearchItem(
+                keyword: keyword,
+                onTap: () => _setQuery(keyword),
+                onDelete: () => setState(() => _recent.remove(keyword)),
+              ),
+          ],
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Text(
-              'Pencarian terakhir',
+              'Jelajahi semua',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
@@ -181,31 +200,14 @@ class _SearchPageState extends State<SearchPage> {
               ),
             ),
           ),
-          for (final keyword in _recent.take(3))
-            RecentSearchItem(
-              keyword: keyword,
-              onTap: () => _setQuery(keyword),
-              onDelete: () => setState(() => _recent.remove(keyword)),
-            ),
-        ],
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Text(
-            'Jelajahi semua',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        Expanded(
-          child: GenreGrid(
+          GenreGrid(
             genres: _genres,
             onGenreTap: _setQuery,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
