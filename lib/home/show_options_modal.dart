@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/home/add_to_playlist_modal.dart';
 
 void showSongOptionsModal(
   BuildContext context, {
@@ -6,31 +7,20 @@ void showSongOptionsModal(
   required String artist,
   required bool isSaved,
   required VoidCallback toggleSaveSong,
+  required String songId,
 }) {
   final options = [
     (
       Icons.add_circle_outline,
       Colors.white,
       "Tambahkan ke playlist",
-      () {},
+      () => showAddToPlaylistModal(context, songId),
     ),
     (
       isSaved ? Icons.favorite : Icons.favorite_border,
       isSaved ? Colors.red : Colors.white,
       isSaved ? "Hapus dari suka" : "Sukai lagu",
       () => toggleSaveSong(),
-    ),
-    (
-      Icons.person_outline,
-     Colors.white,
-      "Lihat artis",
-      () {},
-    ),
-    (
-      Icons.share_outlined,
-      Colors.white,
-      "Bagikan",
-      () {},
     ),
   ];
 
