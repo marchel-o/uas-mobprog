@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/library/create_playlist_dialog.dart';
-import 'package:flutter_application_3/library/library_data.dart';
 import 'package:flutter_application_3/library/library_filter_chips.dart';
 import 'package:flutter_application_3/library/library_header.dart';
 import 'package:flutter_application_3/library/library_item_tile.dart';
+import 'package:flutter_application_3/library/library_service.dart';
 import 'package:flutter_application_3/library/playlist_detail_page.dart';
 
 class LibraryPage extends StatefulWidget {
@@ -14,18 +14,99 @@ class LibraryPage extends StatefulWidget {
 }
 
 class _LibraryPageState extends State<LibraryPage> {
-  int _selectedFilter = 0;
+  final _service = LibraryService();
 
+  int _selectedFilter = 0;
   final List<String> _filters = const ['Playlist', 'Artis', 'Album', 'Downloaded'];
 
-  List<Map<String, dynamic>> get _items => libraryItems;
+  bool _isLoading = true;
+  String? _errorText;
+
+  // Setiap item: {id, title, subtitle, type, coverUrl, pinned, isLikedSongs}
+  List<Map<String, dynamic>> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLibrary();
+  }
+
+  Future<void> _loadLibrary() async {
+    setState(() {
+      _isLoading = true;
+      _errorText = null;
+    });
+
+    try {
+      // "Liked Songs" dan playlist biasa diambil dari dua sumber berbeda
+      // (lihat catatan di LibraryService), lalu digabung jadi satu list
+      // untuk ditampilkan.
+      final results = await Future.wait([
+        _service.fetchLikedSongsCount(),
+        _service.fetchMyPlaylists(),
+      ]);
+
+      final likedCount = results[0] as int;
+      final myPlaylists = results[1] as List<Map<String, dynamic>>;
+
+      final items = <Map<String, dynamic>>[
+        {
+          'id': null, // "Liked Songs" bukan baris di tabel playlists
+          'title': 'Liked Songs',
+          'subtitle': 'Playlist • $likedCount lagu',
+          'type': 'playlist',
+          'coverUrl': null,
+          'pinned': true,
+          'isLikedSongs': true,
+        },
+        ...myPlaylists.map((p) => {
+              'id': p['id'],
+              'title': p['title'],
+              'subtitle': 'Playlist', // jumlah lagu di-load lazy di bawah
+              'type': 'playlist',
+              'coverUrl': p['cover_url'],
+              'pinned': false,
+              'isLikedSongs': false,
+            }),
+      ];
+
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _isLoading = false;
+      });
+
+      // Isi jumlah lagu tiap playlist belakangan supaya list utama tampil
+      // cepat tanpa harus menunggu N query sekaligus.
+      _fillPlaylistSongCounts(myPlaylists);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorText = 'Gagal memuat Library. Periksa koneksi internetmu.';
+      });
+    }
+  }
+
+  Future<void> _fillPlaylistSongCounts(List<Map<String, dynamic>> myPlaylists) async {
+    for (final playlist in myPlaylists) {
+      final count = await _service.fetchPlaylistSongCount(playlist['id'] as String);
+      if (!mounted) return;
+      setState(() {
+        final index = _items.indexWhere((item) => item['id'] == playlist['id']);
+        if (index != -1) {
+          _items[index]['subtitle'] = 'Playlist • $count lagu';
+        }
+      });
+    }
+  }
 
   List<Map<String, dynamic>> get _filteredItems {
     final filterType = switch (_selectedFilter) {
       1 => 'artist',
       2 => 'album',
       3 => 'downloaded',
-      _ => null, 
+      _ => null,
     };
     if (filterType == null) return _items;
     return _items.where((item) => item['type'] == filterType).toList();
@@ -34,68 +115,97 @@ class _LibraryPageState extends State<LibraryPage> {
   void _handleAddPlaylist() {
     CreatePlaylistDialog.show(
       context,
-      onCreate: (name, description) {
+      onCreate: (name, description) async {
+        final created = await _service.createPlaylist(
+          title: name,
+          description: description,
+        );
+        if (!mounted) return;
         setState(() {
-          _items.insert(0, {
-            'title': name,
+          _items.insert(1, {
+            // index 0 selalu "Liked Songs" yang di-pin
+            'id': created['id'],
+            'title': created['title'],
             'subtitle': 'Playlist • 0 lagu',
             'type': 'playlist',
-            'color': Colors.blueGrey,
+            'coverUrl': created['cover_url'],
             'pinned': false,
+            'isLikedSongs': false,
           });
         });
       },
     );
   }
 
+  void _openPlaylist(Map<String, dynamic> item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PlaylistDetailPage(
+          title: item['title'] as String,
+          playlistId: item['id'] as String?,
+          isLikedSongs: item['isLikedSongs'] as bool,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final items = _filteredItems;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        LibraryHeader(onAddTap: _handleAddPlaylist),
-        const SizedBox(height: 16),
-        LibraryFilterChips(
-          filters: _filters,
-          selectedIndex: _selectedFilter,
-          onSelected: (index) => setState(() => _selectedFilter = index),
-        ),
-        const SizedBox(height: 12),
-        if (items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(
-              child: Text(
-                'Belum ada item di kategori ini',
-                style: TextStyle(color: Colors.grey),
+    return RefreshIndicator(
+      onRefresh: _loadLibrary,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          LibraryHeader(onAddTap: _handleAddPlaylist),
+          const SizedBox(height: 16),
+          LibraryFilterChips(
+            filters: _filters,
+            selectedIndex: _selectedFilter,
+            onSelected: (index) => setState(() => _selectedFilter = index),
+          ),
+          const SizedBox(height: 12),
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(child: CircularProgressIndicator(color: Color(0xFF1DB954))),
+            )
+          else if (_errorText != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Column(
+                  children: [
+                    Text(_errorText!, style: const TextStyle(color: Colors.grey)),
+                    const SizedBox(height: 8),
+                    TextButton(onPressed: _loadLibrary, child: const Text('Coba lagi')),
+                  ],
+                ),
+              ),
+            )
+          else if (_filteredItems.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text(
+                  'Belum ada item di kategori ini',
+                  style: TextStyle(color: Colors.grey),
+                ),
+              ),
+            )
+          else
+            ..._filteredItems.map(
+              (item) => LibraryItemTile(
+                title: item['title'] as String,
+                subtitle: item['subtitle'] as String,
+                type: item['type'] as String,
+                coverUrl: item['coverUrl'] as String?,
+                isPinned: item['pinned'] as bool,
+                onTap: () => _openPlaylist(item),
               ),
             ),
-          )
-        else
-          ...items.map(
-            (item) => LibraryItemTile(
-              title: item['title'] as String,
-              subtitle: item['subtitle'] as String,
-              type: item['type'] as String,
-              coverColor: item['color'] as Color,
-              isPinned: item['pinned'] as bool,
-              onTap: () {
-                if (item['type'] == 'playlist') {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PlaylistDetailPage(
-                        title: item['title'] as String,
-                      ),
-                    ),
-                  );
-                }
-              },
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

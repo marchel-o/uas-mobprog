@@ -8,6 +8,7 @@ class LibraryItemTile extends StatelessWidget {
   final String subtitle; // contoh: "Playlist • 24 lagu" / "Artis"
   final String type; // 'playlist' | 'artist' | 'album' | 'downloaded'
   final Color coverColor;
+  final String? coverUrl; // dari kolom `cover_url` di Supabase, kalau ada
   final bool isPinned;
   final VoidCallback? onTap;
 
@@ -17,6 +18,7 @@ class LibraryItemTile extends StatelessWidget {
     required this.subtitle,
     required this.type,
     this.coverColor = const Color(0xFF282828),
+    this.coverUrl,
     this.isPinned = false,
     this.onTap,
   });
@@ -45,17 +47,22 @@ class LibraryItemTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            Container(
-              height: 54,
-              width: 54,
-              decoration: BoxDecoration(
+            ClipRRect(
+              borderRadius: isArtist ? BorderRadius.circular(27) : BorderRadius.circular(6),
+              child: Container(
+                height: 54,
+                width: 54,
                 color: coverColor,
-                borderRadius: isArtist
-                    ? null
-                    : BorderRadius.circular(6),
-                shape: isArtist ? BoxShape.circle : BoxShape.rectangle,
+                child: (coverUrl == null || coverUrl!.isEmpty)
+                    ? Icon(_fallbackIcon, color: Colors.white70, size: 24)
+                    : Image.network(
+                        coverUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(_fallbackIcon, color: Colors.white70, size: 24);
+                        },
+                      ),
               ),
-              child: Icon(_fallbackIcon, color: Colors.white70, size: 24),
             ),
             const SizedBox(width: 12),
             Expanded(
