@@ -32,7 +32,7 @@ class SearchService {
 
     final rows = await _client
         .from('songs')
-        .select('id, title, artist, cover_url')
+        .select('id, title, artist, cover_url, audio_url, duration_second')
         .or(filters.join(','))
         .limit(30);
 

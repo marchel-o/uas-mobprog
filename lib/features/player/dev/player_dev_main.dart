@@ -4,7 +4,6 @@ import '../player_provider.dart';
 import '../player_theme.dart';
 import '../widgets/player_mini_bar.dart';
 import 'dummy_songs.dart';
-import 'models.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

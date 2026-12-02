@@ -18,12 +18,52 @@ class DeezerTrackService {
 
   DeezerTrackService({http.Client? client}) : _client = client ?? http.Client();
 
-  Future<String> fetchPreviewUrl(String trackId) async {
+  Future<String> fetchPreviewUrl(
+    String trackId, {
+    String? title,
+    String? artist,
+  }) async {
+    final hasQuery = title != null && title.trim().isNotEmpty;
+    if (int.tryParse(trackId) != null || !hasQuery) {
+      try {
+        return await _fetchTrack(trackId);
+      } on DeezerTrackException {
+        if (!hasQuery) rethrow;
+      }
+    }
+    return _searchPreview(title, artist);
+  }
+
+  Future<String> _fetchTrack(String trackId) async {
+    final body = await _getJson(Uri.https('api.deezer.com', '/track/$trackId'));
+    final preview = body['preview'];
+    if (preview is! String || preview.isEmpty) {
+      throw const DeezerTrackException('Lagu ini tidak punya preview');
+    }
+    return preview;
+  }
+
+  Future<String> _searchPreview(String title, String? artist) async {
+    final query = '${title.trim()} ${artist?.trim() ?? ''}'.trim();
+    final body = await _getJson(
+      Uri.https('api.deezer.com', '/search', {'q': query}),
+    );
+    final data = body['data'];
+    if (data is List) {
+      for (final item in data) {
+        if (item is Map) {
+          final preview = item['preview'];
+          if (preview is String && preview.isNotEmpty) return preview;
+        }
+      }
+    }
+    throw const DeezerTrackException('Lagu ini tidak punya preview');
+  }
+
+  Future<Map<String, dynamic>> _getJson(Uri uri) async {
     final http.Response response;
     try {
-      response = await _client
-          .get(Uri.https('api.deezer.com', '/track/$trackId'))
-          .timeout(const Duration(seconds: 10));
+      response = await _client.get(uri).timeout(const Duration(seconds: 10));
     } on TimeoutException {
       throw const DeezerTrackException('Koneksi ke Deezer timeout');
     } on SocketException {
@@ -46,12 +86,7 @@ class DeezerTrackService {
     if (body is! Map<String, dynamic> || body['error'] != null) {
       throw const DeezerTrackException('Lagu tidak ditemukan di Deezer');
     }
-
-    final preview = body['preview'];
-    if (preview is! String || preview.isEmpty) {
-      throw const DeezerTrackException('Lagu ini tidak punya preview');
-    }
-    return preview;
+    return body;
   }
 
   void dispose() => _client.close();

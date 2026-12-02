@@ -9,6 +9,8 @@ import 'dev/models.dart';
 import 'services/audio_player_service.dart';
 import 'services/deezer_track_service.dart';
 
+export 'dev/models.dart' show Song;
+
 enum PlayerRepeatMode { off, all, one }
 
 class PlayerProvider extends ChangeNotifier {
@@ -270,7 +272,11 @@ class PlayerProvider extends ChangeNotifier {
   }
 
   Future<void> _loadFresh(Song song, int token) async {
-    final url = await _deezer.fetchPreviewUrl(song.id);
+    final url = await _deezer.fetchPreviewUrl(
+      song.id,
+      title: song.title,
+      artist: song.artistName,
+    );
     if (token != _token) return;
     await _audio.load(url);
   }

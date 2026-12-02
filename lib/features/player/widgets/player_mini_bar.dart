@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../dev/models.dart';
 import '../pages/now_playing_page.dart';
 import '../player_provider.dart';
 import 'mini_player.dart';

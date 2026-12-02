@@ -6,14 +6,14 @@ class SongInfoHeader extends StatelessWidget {
   final String title;
   final String artistName;
   final bool isFavorite;
-  final VoidCallback onFavoriteToggle;
+  final VoidCallback? onFavoriteToggle;
 
   const SongInfoHeader({
     super.key,
     required this.title,
     required this.artistName,
-    required this.isFavorite,
-    required this.onFavoriteToggle,
+    this.isFavorite = false,
+    this.onFavoriteToggle,
   });
 
   @override
@@ -48,12 +48,14 @@ class SongInfoHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        IconButton(
-          onPressed: onFavoriteToggle,
-          tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambahkan ke favorit',
-          icon: _FavoriteIcon(isFavorite: isFavorite),
-        ),
+        if (onFavoriteToggle != null) ...[
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: onFavoriteToggle,
+            tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambahkan ke favorit',
+            icon: _FavoriteIcon(isFavorite: isFavorite),
+          ),
+        ],
       ],
     );
   }

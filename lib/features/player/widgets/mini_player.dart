@@ -30,8 +30,8 @@ class MiniPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 58,
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+      constraints: const BoxConstraints(minHeight: 58),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 6),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: Material(
@@ -39,8 +39,10 @@ class MiniPlayer extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8, right: 4),
                     child: Row(
@@ -69,7 +71,7 @@ class MiniPlayer extends StatelessWidget {
                                     const Icon(
                                       Icons.error_outline,
                                       size: 12,
-                                      color: PlayerTheme.textSecondary,
+                                      color: PlayerTheme.error,
                                     ),
                                     const SizedBox(width: 4),
                                     Expanded(
@@ -78,7 +80,7 @@ class MiniPlayer extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          color: PlayerTheme.textSecondary,
+                                          color: PlayerTheme.error,
                                           fontSize: 12,
                                         ),
                                       ),
@@ -162,6 +164,8 @@ class _MiniCover extends StatelessWidget {
             : Image.network(
                 coverUrl,
                 fit: BoxFit.cover,
+                cacheWidth: 126,
+                gaplessPlayback: true,
                 loadingBuilder: (context, child, progress) =>
                     progress == null ? child : const _MiniCoverPlaceholder(),
                 errorBuilder: (context, error, stackTrace) =>

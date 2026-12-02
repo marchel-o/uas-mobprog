@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../dev/models.dart';
 import '../player_provider.dart';
 import '../player_theme.dart';
 import '../widgets/album_art_display.dart';
@@ -48,7 +47,9 @@ class NowPlayingPage extends StatelessWidget {
                       title: song.title,
                       artistName: song.artistName,
                       isFavorite: isFavorite?.call(song) ?? false,
-                      onFavoriteToggle: () => onFavoriteToggle?.call(song),
+                      onFavoriteToggle: onFavoriteToggle != null
+                          ? () => onFavoriteToggle!(song)
+                          : null,
                     ),
                     if (provider.error != null)
                       _ErrorBanner(message: provider.error!),
@@ -237,21 +238,14 @@ class _ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 18,
-            color: PlayerTheme.textSecondary,
-          ),
+          const Icon(Icons.error_outline, size: 18, color: PlayerTheme.error),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: PlayerTheme.textSecondary,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: PlayerTheme.error, fontSize: 13),
             ),
           ),
         ],

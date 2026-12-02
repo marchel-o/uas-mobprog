@@ -18,7 +18,9 @@ Future<void> main() async {
   final supabase = Supabase.instance.client;
 
   if (supabase.auth.currentSession == null) {
-    await supabase.auth.signInAnonymously();
+    try {
+      await supabase.auth.signInAnonymously();
+    } catch (_) {}
   }
 
   runApp(const SpotifyCloneApp());
