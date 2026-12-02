@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/home/card_list.dart';
+import 'package:flutter_application_3/home/show_all.dart';
 import 'package:flutter_application_3/home/song_list.dart';
 import 'package:flutter_application_3/home/tile_list.dart';
 import 'package:flutter_application_3/home/topbar.dart';
@@ -136,6 +137,33 @@ class _HomeScreenState extends State<HomeScreen>{
     final bool showPodcast = currentCategory == 'Semua' || currentCategory == 'Podcast';
     final bool showMusic = currentCategory == 'Semua' || currentCategory == 'Musik';
 
+    Widget titleAndShowAll(String title, VoidCallback onShowAll) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          GestureDetector(
+            onTap: onShowAll,
+            child: const Text(
+              'Show all',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -152,14 +180,22 @@ class _HomeScreenState extends State<HomeScreen>{
 
           const SizedBox(height: 28),
 
-          const Text(
-            'Made For You',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
+          titleAndShowAll('Made For You', () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ShowAllScreen(
+                  title: 'Made For You',
+                  table: 'playlists',
+                  type: 'music',
+                  category: 'made_for_you',
+                  savedSongIds: savedSongIds,
+                  toggleSaveSong: _toggleSaveSong,
+                  formatDuration: _formatDuration,
+                ),
+              ),
+            );
+          }),
 
           const SizedBox(height: 14),
 
@@ -167,14 +203,21 @@ class _HomeScreenState extends State<HomeScreen>{
 
           const SizedBox(height: 28),
 
-          const Text(
-            'Sering Diputar',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
+          titleAndShowAll('Sering Diputar', () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ShowAllScreen(
+                  title: 'Sering Diputar',
+                  table: 'songs',
+                  type: 'music',
+                  savedSongIds: savedSongIds,
+                  toggleSaveSong: _toggleSaveSong,
+                  formatDuration: _formatDuration,
+                ),
+              ),
+            );
+          }),
 
           const SizedBox(height: 14),
 
@@ -183,21 +226,28 @@ class _HomeScreenState extends State<HomeScreen>{
             songs: musicList,
             savedSongIds: savedSongIds,
             toggleSaveSong: _toggleSaveSong,
-            formatDuration: _formatDuration
+            formatDuration: _formatDuration,
           ),
 
           const SizedBox(height: 28),
         ],
 
         if (showPodcast) ...[
-          const Text(
-            'Episodes you might like',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
+          titleAndShowAll('Episodes you might like', () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ShowAllScreen(
+                  title: 'Episodes you might like',
+                  table: 'songs',
+                  type: 'podcast',
+                  savedSongIds: savedSongIds,
+                  toggleSaveSong: _toggleSaveSong,
+                  formatDuration: _formatDuration,
+                ),
+              ),
+            );
+          }),
 
           const SizedBox(height: 14),
           
