@@ -15,7 +15,6 @@ class SearchService {
     'hiphop': 'hiphop',
     'jazz': 'jazz',
     'indie': 'indie',
-    'dangdut': 'dangdut',
   };
 
   /// Mencari lagu yang judul atau artisnya mengandung [query]
