@@ -133,6 +133,9 @@ class _HomeScreenState extends State<HomeScreen>{
 
   @override
   Widget build(BuildContext context) {
+    final bool showPodcast = currentCategory == 'Semua' || currentCategory == 'Podcast';
+    final bool showMusic = currentCategory == 'Semua' || currentCategory == 'Musik';
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -143,58 +146,63 @@ class _HomeScreenState extends State<HomeScreen>{
 
         const SizedBox(height: 16),
 
-        TileList(isLoading: isLoading, playlists: recentMusic),
+        if (showMusic) ...[
 
-        const SizedBox(height: 28),
+          TileList(isLoading: isLoading, playlists: recentMusic),
 
-        const Text(
-          'Made For You',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+          const SizedBox(height: 28),
+
+          const Text(
+            'Made For You',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
-        ),
 
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
 
-        CardList(isLoading: isLoading, playlists: madeForYouMusic),
+          CardList(isLoading: isLoading, playlists: madeForYouMusic),
 
-        const SizedBox(height: 28),
+          const SizedBox(height: 28),
 
-        const Text(
-          'Sering Diputar',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+          const Text(
+            'Sering Diputar',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
-        ),
 
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
 
-        SongList(
-          isLoading: isLoading,
-          songs: musicList,
-          savedSongIds: savedSongIds,
-          toggleSaveSong: _toggleSaveSong,
-          formatDuration: _formatDuration
-        ),
-
-        const SizedBox(height: 28),
-
-        const Text(
-          'Episodes you might like',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+          SongList(
+            isLoading: isLoading,
+            songs: musicList,
+            savedSongIds: savedSongIds,
+            toggleSaveSong: _toggleSaveSong,
+            formatDuration: _formatDuration
           ),
-        ),
 
-        const SizedBox(height: 14),
-        
-        CardList(isLoading: isLoading, playlists: podcastPlaylist),
+          const SizedBox(height: 28),
+        ],
+
+        if (showPodcast) ...[
+          const Text(
+            'Episodes you might like',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+          
+          CardList(isLoading: isLoading, playlists: podcastPlaylist),
+        ]
       ],
     );
   }
