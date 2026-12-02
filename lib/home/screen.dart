@@ -4,9 +4,16 @@ import 'package:flutter_application_3/home/song_list.dart';
 import 'package:flutter_application_3/home/tile_list.dart';
 import 'package:flutter_application_3/home/topbar.dart';
 
-class HomeScreen extends StatelessWidget{
+class HomeScreen extends StatefulWidget{
   const HomeScreen({super.key});
-  
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>{
+  String currentCategory = 'Semua';
+
   @override
   Widget build(BuildContext context) {
     final recentPlaylists = [
@@ -25,18 +32,6 @@ class HomeScreen extends StatelessWidget{
       {'title': 'Chill Hits', 'subtitle': 'Kick back to the best new and recent chill hits.'},
     ];
 
-    final categories = [
-      {'title': 'Semua'},
-      {'title': 'Musik'},
-      {'title': 'Podcast'},
-    ];
-
-    final mostReplayed = [
-      {'title': 'A Sorrowful Reunion', 'artist': 'Reality Club', 'saved': false},
-      {'title': 'Anything You Want', 'artist': 'Reality Club', 'saved': true},
-      {'title': '3008', 'artist': 'Childish Gambino', 'saved': true},
-    ];
-
     final podcasts = [
       {'title': 'Ketika Vior Dipuji Dokter', 'subtitle': 'Nov 28, 59 min'},
       {'title': '901 Jaga Malam Penuh Horror!!!', 'subtitle': 'Nov 28, 73 min'},
@@ -47,7 +42,10 @@ class HomeScreen extends StatelessWidget{
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        HomeTopBar(categories: categories),
+        HomeTopBar(
+          currentCategory: currentCategory,
+          onCategoryChanged: (category) => setState(() => currentCategory = category)
+        ),
 
         const SizedBox(height: 16),
 

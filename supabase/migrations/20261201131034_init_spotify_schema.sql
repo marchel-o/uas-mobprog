@@ -1,3 +1,14 @@
+create type public.content_type as enum ('music', 'podcast');
+create type public.music_genre as enum (
+  'pop',
+  'rock',
+  'hiphop',
+  'rnb',
+  'indie',
+  'jazz',
+  'electronic'
+);
+
 create table if not exists songs (
   id uuid default gen_random_uuid() primary key,
   title text not null,
@@ -5,7 +16,8 @@ create table if not exists songs (
   cover_url text,
   audio_url text,
   play_count int default 0,
-  is_saved boolean default false,
+  type public.content_type not null default 'music',
+  genre public.music_genre default null,
   created_at timestamp with time zone default now()
 );
 
