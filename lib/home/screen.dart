@@ -163,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen>{
 
           const SizedBox(height: 14),
 
-          CardList(isLoading: isLoading, playlists: madeForYouMusic),
+          CardList(isLoading: isLoading, items: madeForYouMusic, formatDuration: _formatDuration),
 
           const SizedBox(height: 28),
 
@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen>{
 
           const SizedBox(height: 14),
           
-          CardList(isLoading: isLoading, playlists: podcastPlaylist),
+          CardList(isLoading: isLoading, items: podcastList, formatDuration: _formatDuration,),
         ]
       ],
     );
