@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/features/player/widgets/player_mini_bar.dart';
 import 'package:flutter_application_3/home/screen.dart';
 import 'package:flutter_application_3/library/library_page.dart';
 import 'package:flutter_application_3/search/search_page.dart';
@@ -26,9 +27,15 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(child: IndexedStack(index: _index, children: _pages)),
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PlayerMiniBar(),
+          CustomBottomNavBar(
+            currentIndex: _index,
+            onTap: (i) => setState(() => _index = i),
+          ),
+        ],
       ),
     );
   }
