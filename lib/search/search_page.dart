@@ -8,10 +8,11 @@ import 'package:flutter_application_3/search/search_bar_widget.dart';
 import 'package:flutter_application_3/search/search_filter_tabs.dart';
 import 'package:flutter_application_3/search/search_result_tile.dart';
 import 'package:flutter_application_3/search/search_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// SearchPage — halaman Search & Browse.
-/// Kata kunci kosong -> tampil riwayat+grid genre.
-/// Kata kunci terisi ->tampil filter tabs+hasil dari Supabase.
+/// Kata kunci kosong  -> tampil riwayat + grid genre.
+/// Kata kunci terisi  -> tampil filter tabs + hasil dari Supabase.
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
 
@@ -20,6 +21,8 @@ class SearchPage extends StatefulWidget {
 }
 
 class _SearchPageState extends State<SearchPage> {
+  static const _kRecent = 'recent_searches';
+
   final TextEditingController _controller = TextEditingController();
   final SearchService _service = SearchService();
   Timer? _debounce;
@@ -34,7 +37,8 @@ class _SearchPageState extends State<SearchPage> {
   // Tidak ada data album di database, jadi chip Album tidak ditampilkan.
   final List<String> _filters = const ['Semua', 'Lagu', 'Artis'];
 
-  final List<String> _recent = ['Daft Punk', 'Eminem', 'Tulus'];
+  // Nilai awal riwayat, dipakai sampai pengguna punya riwayat sendiri.
+  final List<String> _recent = ['Rihanna', 'Frank Ocean', 'Arctic Monkeys'];
 
   final List<Map<String, dynamic>> _genres = const [
     {'title': 'Pop', 'color': Colors.pink},
@@ -46,11 +50,38 @@ class _SearchPageState extends State<SearchPage> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _loadRecent();
+  }
+
+  @override
   void dispose() {
     _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
+
+  // ---------- Riwayat (disimpan di penyimpanan lokal) ----------
+
+  Future<void> _loadRecent() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_kRecent);
+    if (saved != null && mounted) {
+      setState(() {
+        _recent
+          ..clear()
+          ..addAll(saved);
+      });
+    }
+  }
+
+  Future<void> _saveRecent() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kRecent, _recent);
+  }
+
+  // ---------- Pencarian ----------
 
   /// Gabungan hasil sesuai chip filter yang aktif.
   /// Daftar artis diturunkan dari kolom `artist` pada lagu yang cocok.
@@ -151,8 +182,12 @@ class _SearchPageState extends State<SearchPage> {
     setState(() {
       _recent.remove(text);
       _recent.insert(0, text);
+      if (_recent.length > 10) _recent.removeLast();
     });
+    _saveRecent();
   }
+
+  // ---------- Tampilan ----------
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +245,10 @@ class _SearchPageState extends State<SearchPage> {
               RecentSearchItem(
                 keyword: keyword,
                 onTap: () => _setQuery(keyword),
-                onDelete: () => setState(() => _recent.remove(keyword)),
+                onDelete: () {
+                  setState(() => _recent.remove(keyword));
+                  _saveRecent();
+                },
               ),
           ],
           const Padding(
