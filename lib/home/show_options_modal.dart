@@ -5,7 +5,7 @@ void showSongOptionsModal(
   required String title,
   required String artist,
   required bool isSaved,
-  required void Function() toggleSaveSong,
+  required VoidCallback toggleSaveSong,
 }) {
   final options = [
     (

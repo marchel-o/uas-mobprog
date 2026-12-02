@@ -62,6 +62,22 @@ class _SongListState extends State<SongList>{
       isCurrentlySaved ? savedSongIds.remove(songId) : savedSongIds.add(songId);
     });
 
+    ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          isCurrentlySaved ? 'Removed from Liked Songs' : 'Added to Liked Songs',
+          style: const TextStyle(color: Colors.black),
+        ),
+        backgroundColor: Colors.white,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
     try {
       if (isCurrentlySaved) {
         await supabase.from('user_saved_songs').delete().match({'user_id': userId, 'song_id': songId});
