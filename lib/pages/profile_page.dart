@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/features/player/player_provider.dart';
 import 'package:flutter_application_3/library/library_data.dart';
 import 'package:flutter_application_3/pages/login_page.dart';
 import 'package:flutter_application_3/services/auth_service.dart';
@@ -110,6 +111,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _logout() async {
+    await PlayerProvider.instance.stop();
     await _auth.logout();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
