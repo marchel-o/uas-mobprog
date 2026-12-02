@@ -2,26 +2,28 @@ import 'package:flutter/material.dart';
 
 class CardList extends StatelessWidget{
   final bool isLoading;
-  final List playlists;
+  final List items;
+  final String Function(int totalSeconds) formatDuration;
   
   const CardList({
     super.key,
     required this.isLoading,
-    required this.playlists,
+    required this.items,
+    required this.formatDuration,
   });
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) return const Center(child: CircularProgressIndicator());
-    
+
     return SizedBox(
       height: 210,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: playlists.length,
+        itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
-          final playlist = playlists[index];
+          final item = items[index];
           return SizedBox(
             width: 145,
             child: Column(
@@ -36,9 +38,9 @@ class CardList extends StatelessWidget{
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: (playlist['cover_url'] != null && playlist['cover_url'].toString().isNotEmpty)
+                    child: (item['cover_url'] != null && item['cover_url'].toString().isNotEmpty)
                       ? Image.network(
-                          playlist['cover_url'],
+                          item['cover_url'],
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return const Icon(
@@ -57,7 +59,7 @@ class CardList extends StatelessWidget{
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  playlist['title'],
+                  item['title'],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -68,7 +70,7 @@ class CardList extends StatelessWidget{
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  playlist['description'],
+                  item['description']?.toString() ?? formatDuration(item['duration_second'] ?? 0),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
