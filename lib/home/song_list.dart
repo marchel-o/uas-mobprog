@@ -141,6 +141,7 @@ class SongList extends StatelessWidget{
                         artist: song['artist'],
                         isSaved: isSaved,
                         toggleSaveSong: () => toggleSaveSong(songId),
+                        songId: songId,
                       );
                     },
                   ),

@@ -242,7 +242,8 @@ class _ShowAllScreenState extends State<ShowAllScreen> {
                                     toggleSaveSong: () {
                                       widget.toggleSaveSong(songId);
                                       setState(() {});
-                                    }
+                                    },
+                                    songId: song['id'],
                                   );
                                 },
                               ),
