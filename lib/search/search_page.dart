@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/search/empty_search_state.dart';
 import 'package:flutter_application_3/search/genre_grid.dart';
@@ -5,11 +7,11 @@ import 'package:flutter_application_3/search/recent_search_item.dart';
 import 'package:flutter_application_3/search/search_bar_widget.dart';
 import 'package:flutter_application_3/search/search_filter_tabs.dart';
 import 'package:flutter_application_3/search/search_result_tile.dart';
+import 'package:flutter_application_3/search/search_service.dart';
 
 /// SearchPage — halaman Search & Browse.
-/// StatefulWidget karena menyimpan kata kunci, filter aktif, dan riwayat.
-/// Kata kunci kosong  -> tampil riwayat + grid genre.
-/// Kata kunci terisi  -> tampil filter tabs + hasil (atau EmptySearchState).
+/// Kata kunci kosong -> tampil riwayat+grid genre.
+/// Kata kunci terisi ->tampil filter tabs+hasil dari Supabase.
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
 
@@ -19,18 +21,19 @@ class SearchPage extends StatefulWidget {
 
 class _SearchPageState extends State<SearchPage> {
   final TextEditingController _controller = TextEditingController();
+  final SearchService _service = SearchService();
+  Timer? _debounce;
+  int _requestId = 0;
+
   String _query = '';
   int _filterIndex = 0;
+  bool _loading = false;
+  String? _error;
+  List<Map<String, dynamic>> _songs = [];
 
-  final List<String> _filters = const ['Semua', 'Lagu', 'Artis', 'Album'];
-  final List<SearchResultType?> _filterTypes = const [
-    null,
-    SearchResultType.song,
-    SearchResultType.artist,
-    SearchResultType.album,
-  ];
+  // Tidak ada data album di database, jadi chip Album tidak ditampilkan.
+  final List<String> _filters = const ['Semua', 'Lagu', 'Artis'];
 
-  // Data dummy — nanti bisa diganti data asli / API.
   final List<String> _recent = ['Daft Punk', 'Eminem', 'Tulus'];
 
   final List<Map<String, dynamic>> _genres = const [
@@ -42,74 +45,95 @@ class _SearchPageState extends State<SearchPage> {
     {'title': 'Dangdut', 'color': Colors.purple},
   ];
 
-  final List<Map<String, dynamic>> _allResults = const [
-    {
-      'title': 'Harder, Better, Faster, Stronger',
-      'subtitle': 'Lagu • Daft Punk',
-      'type': SearchResultType.song,
-      'genre': 'Pop',
-    },
-    {
-      'title': 'Daft Punk',
-      'subtitle': 'Artis',
-      'type': SearchResultType.artist,
-      'genre': 'Pop',
-    },
-    {
-      'title': 'Discovery',
-      'subtitle': 'Album • Daft Punk',
-      'type': SearchResultType.album,
-      'genre': 'Pop',
-    },
-    {
-      'title': 'Without Me',
-      'subtitle': 'Lagu • Eminem',
-      'type': SearchResultType.song,
-      'genre': 'Hip-Hop',
-    },
-    {
-      'title': 'Eminem',
-      'subtitle': 'Artis',
-      'type': SearchResultType.artist,
-      'genre': 'Hip-Hop',
-    },
-    {
-      'title': 'Bohemian Rhapsody',
-      'subtitle': 'Lagu • Queen',
-      'type': SearchResultType.song,
-      'genre': 'Rock',
-    },
-    {
-      'title': 'Pamit',
-      'subtitle': 'Lagu • Tulus',
-      'type': SearchResultType.song,
-      'genre': 'Pop',
-    },
-  ];
-
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
+  /// Gabungan hasil sesuai chip filter yang aktif.
+  /// Daftar artis diturunkan dari kolom `artist` pada lagu yang cocok.
   List<Map<String, dynamic>> get _results {
     final q = _query.trim().toLowerCase();
-    final type = _filterTypes[_filterIndex];
-    return _allResults.where((item) {
-      final matchQuery = (item['title'] as String).toLowerCase().contains(q) ||
-          (item['subtitle'] as String).toLowerCase().contains(q) ||
-          (item['genre'] as String).toLowerCase().contains(q);
-      final matchFilter = type == null || item['type'] == type;
-      return matchQuery && matchFilter;
-    }).toList();
+
+    final songItems = _songs
+        .map((s) => <String, dynamic>{
+              'title': s['title'] as String,
+              'subtitle': 'Lagu • ${s['artist']}',
+              'imageUrl': (s['cover_url'] as String?) ?? '',
+              'type': SearchResultType.song,
+            })
+        .toList();
+
+    final artists = <String, Map<String, dynamic>>{};
+    for (final s in _songs) {
+      final name = s['artist'] as String;
+      if (!name.toLowerCase().contains(q)) continue;
+      artists.putIfAbsent(
+        name,
+        () => <String, dynamic>{
+          'title': name,
+          'subtitle': 'Artis',
+          'imageUrl': (s['cover_url'] as String?) ?? '',
+          'type': SearchResultType.artist,
+        },
+      );
+    }
+    final artistItems = artists.values.toList();
+
+    switch (_filterIndex) {
+      case 1:
+        return songItems;
+      case 2:
+        return artistItems;
+      default:
+        return [...songItems, ...artistItems];
+    }
   }
 
   void _onQueryChanged(String value) {
+    _debounce?.cancel();
+    final q = value.trim();
+
+    if (q.isEmpty) {
+      _requestId++; // batalkan permintaan yang masih berjalan
+      setState(() {
+        _query = value;
+        _filterIndex = 0;
+        _songs = [];
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
+
     setState(() {
       _query = value;
-      if (value.trim().isEmpty) _filterIndex = 0;
+      _loading = true;
+      _error = null;
     });
+    _debounce = Timer(const Duration(milliseconds: 400), () => _search(q));
+  }
+
+  Future<void> _search(String q) async {
+    final id = ++_requestId;
+    try {
+      final rows = await _service.searchSongs(q);
+      if (!mounted || id != _requestId) return; // hasil basi, abaikan
+      setState(() {
+        _songs = rows;
+        _loading = false;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted || id != _requestId) return;
+      setState(() {
+        _songs = [];
+        _loading = false;
+        _error = 'Gagal memuat hasil. Periksa koneksi internetmu.';
+      });
+    }
   }
 
   // Dipakai saat riwayat / genre ditekan: isi kolom pencarian dari kode.
@@ -212,7 +236,6 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _buildResults() {
-    final results = _results;
     return Column(
       children: [
         const SizedBox(height: 4),
@@ -222,24 +245,45 @@ class _SearchPageState extends State<SearchPage> {
           onChanged: (i) => setState(() => _filterIndex = i),
         ),
         const SizedBox(height: 8),
-        Expanded(
-          child: results.isEmpty
-              ? EmptySearchState(query: _query.trim())
-              : ListView.builder(
-                  itemCount: results.length,
-                  itemBuilder: (context, index) {
-                    final item = results[index];
-                    return SearchResultTile(
-                      title: item['title'] as String,
-                      subtitle: item['subtitle'] as String,
-                      imageUrl: '',
-                      type: item['type'] as SearchResultType,
-                      onTap: () => debugPrint('Buka: ${item['title']}'),
-                    );
-                  },
-                ),
-        ),
+        Expanded(child: _buildResultBody()),
       ],
+    );
+  }
+
+  Widget _buildResultBody() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            _error!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFB3B3B3), fontSize: 16),
+          ),
+        ),
+      );
+    }
+
+    final results = _results;
+    if (results.isEmpty) {
+      return EmptySearchState(query: _query.trim());
+    }
+
+    return ListView.builder(
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final item = results[index];
+        return SearchResultTile(
+          title: item['title'] as String,
+          subtitle: item['subtitle'] as String,
+          imageUrl: item['imageUrl'] as String,
+          type: item['type'] as SearchResultType,
+          onTap: () => debugPrint('Buka: ${item['title']}'),
+        );
+      },
     );
   }
 }
