@@ -4,7 +4,6 @@ import 'package:flutter_application_3/services/auth_service.dart';
 import 'package:flutter_application_3/theme/app_theme.dart';
 import 'package:flutter_application_3/widgets/custom_text_field.dart';
 import 'package:flutter_application_3/widgets/primary_button.dart';
-import 'package:flutter_application_3/widgets/social_login_button.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -64,12 +63,6 @@ class _LoginPageState extends State<LoginPage> {
       _error = null;
     });
     _formKey.currentState?.reset();
-  }
-
-  void _socialDemo(String provider) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Login $provider belum tersedia di versi demo.')),
-    );
   }
 
   @override
@@ -150,25 +143,6 @@ class _LoginPageState extends State<LoginPage> {
                       label: _isRegister ? 'Buat akun' : 'Masuk',
                       isLoading: _loading,
                       onPressed: _submit,
-                    ),
-                    const SizedBox(height: 24),
-                    const Center(
-                      child: Text(
-                        'atau',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SocialLoginButton(
-                      label: 'Lanjutkan dengan Google',
-                      icon: Icons.g_mobiledata,
-                      onPressed: () => _socialDemo('Google'),
-                    ),
-                    const SizedBox(height: 12),
-                    SocialLoginButton(
-                      label: 'Lanjutkan dengan Facebook',
-                      icon: Icons.facebook,
-                      onPressed: () => _socialDemo('Facebook'),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
