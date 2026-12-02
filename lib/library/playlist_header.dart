@@ -8,6 +8,7 @@ class PlaylistHeader extends StatelessWidget {
   final int songCount;
   final String totalDuration; // contoh: "1 j 12 mnt"
   final Color coverColor;
+  final String? coverUrl; // dari kolom `cover_url` di Supabase, kalau ada
 
   const PlaylistHeader({
     super.key,
@@ -16,6 +17,7 @@ class PlaylistHeader extends StatelessWidget {
     required this.songCount,
     required this.totalDuration,
     this.coverColor = const Color(0xFF3B3B98),
+    this.coverUrl,
   });
 
   @override
@@ -42,10 +44,17 @@ class PlaylistHeader extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.music_note,
-              size: 80,
-              color: Colors.white70,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: (coverUrl == null || coverUrl!.isEmpty)
+                  ? const Icon(Icons.music_note, size: 80, color: Colors.white70)
+                  : Image.network(
+                      coverUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(Icons.music_note, size: 80, color: Colors.white70);
+                      },
+                    ),
             ),
           ),
         ),
