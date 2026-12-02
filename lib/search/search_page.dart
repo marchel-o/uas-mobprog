@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/features/player/player_provider.dart';
 import 'package:flutter_application_3/search/empty_search_state.dart';
 import 'package:flutter_application_3/search/genre_grid.dart';
 import 'package:flutter_application_3/search/recent_search_item.dart';
@@ -90,9 +91,13 @@ class _SearchPageState extends State<SearchPage> {
 
     final songItems = _songs
         .map((s) => <String, dynamic>{
+              'id': s['id']?.toString() ?? '',
               'title': s['title'] as String,
+              'artist': s['artist'] as String,
               'subtitle': 'Lagu • ${s['artist']}',
               'imageUrl': (s['cover_url'] as String?) ?? '',
+              'audioUrl': (s['audio_url'] as String?) ?? '',
+              'durationSec': (s['duration_second'] as int?) ?? 0,
               'type': SearchResultType.song,
             })
         .toList();
@@ -310,6 +315,21 @@ class _SearchPageState extends State<SearchPage> {
       return EmptySearchState(query: _query.trim());
     }
 
+    Song toSong(Map<String, dynamic> item) => Song(
+          id: item['id'] as String,
+          title: item['title'] as String,
+          artistName: item['artist'] as String,
+          albumTitle: '',
+          coverUrl: item['imageUrl'] as String,
+          previewUrl: item['audioUrl'] as String,
+          durationSec: item['durationSec'] as int,
+        );
+
+    final songQueue = results
+        .where((item) => item['type'] == SearchResultType.song)
+        .map(toSong)
+        .toList();
+
     return ListView.builder(
       itemCount: results.length,
       itemBuilder: (context, index) {
@@ -319,7 +339,13 @@ class _SearchPageState extends State<SearchPage> {
           subtitle: item['subtitle'] as String,
           imageUrl: item['imageUrl'] as String,
           type: item['type'] as SearchResultType,
-          onTap: () => debugPrint('Buka: ${item['title']}'),
+          onTap: () {
+            if (item['type'] == SearchResultType.song) {
+              PlayerProvider.instance.playSong(toSong(item), queue: songQueue);
+              return;
+            }
+            debugPrint('Buka: ${item['title']}');
+          },
         );
       },
     );

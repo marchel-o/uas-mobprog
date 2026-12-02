@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/features/player/player_provider.dart';
 import 'package:flutter_application_3/library/playlist_action_bar.dart';
 import 'package:flutter_application_3/library/playlist_header.dart';
 import 'package:flutter_application_3/library/song_tile.dart';
@@ -33,6 +34,25 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
     {'title': 'Pamungkas', 'artist': 'Ada Band'},
   ];
 
+  List<Song> get _queue => [
+        for (var i = 0; i < _songs.length; i++)
+          Song(
+            id: 'lib-$i',
+            title: _songs[i]['title']!,
+            artistName: _songs[i]['artist']!,
+            albumTitle: widget.title,
+            coverUrl: '',
+            previewUrl: '',
+            durationSec: 30,
+          ),
+      ];
+
+  void _playAt(int index) {
+    final queue = _queue;
+    setState(() => _playingIndex = index);
+    PlayerProvider.instance.playSong(queue[index], queue: queue);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,7 +82,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
               isShuffleOn: _isShuffleOn,
               onDownloadTap: () => setState(() => _isDownloaded = !_isDownloaded),
               onShuffleTap: () => setState(() => _isShuffleOn = !_isShuffleOn),
-              onPlayTap: () => setState(() => _playingIndex = 0),
+              onPlayTap: () => _playAt(0),
             ),
             const SizedBox(height: 16),
             ListView.builder(
@@ -76,7 +96,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
                   title: song['title']!,
                   artist: song['artist']!,
                   isPlaying: index == _playingIndex,
-                  onTap: () => setState(() => _playingIndex = index),
+                  onTap: () => _playAt(index),
                   onMoreTap: () {
                     // TODO: integrasikan dengan menu aksi lagu (hapus,
                     // tambah ke playlist lain, dsb.) bila diperlukan.
