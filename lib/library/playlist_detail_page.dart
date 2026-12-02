@@ -9,10 +9,14 @@ import 'package:flutter_application_3/library/song_tile.dart';
 /// jadi halaman ini punya Scaffold + AppBar sendiri (tombol back otomatis).
 class PlaylistDetailPage extends StatefulWidget {
   final String title;
+  final String? playlistId;
+  final bool isLikedSongs;
 
   const PlaylistDetailPage({
     super.key,
     required this.title,
+    this.playlistId,
+    this.isLikedSongs = false,
   });
 
   @override
