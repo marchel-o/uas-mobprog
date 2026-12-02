@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../dev/models.dart';
 import '../player_provider.dart';
 import '../player_theme.dart';
 import '../widgets/album_art_display.dart';
