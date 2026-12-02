@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/library/library_data.dart';
 import 'package:flutter_application_3/pages/login_page.dart';
 import 'package:flutter_application_3/services/auth_service.dart';
+import 'package:flutter_application_3/services/profile_store.dart';
 import 'package:flutter_application_3/theme/app_theme.dart';
 import 'package:flutter_application_3/widgets/artist_avatar.dart';
 import 'package:flutter_application_3/widgets/profile_header.dart';
@@ -24,7 +26,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final _picker = ImagePicker();
   final _auth = AuthService();
 
-  final List<String> _artists = ['Artis 1', 'Artis 2', 'Artis 3', 'Artis 4'];
+  List<String> get _artists => libraryArtistNames;
 
   bool _loading = true;
   String _name = '';
@@ -63,6 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (picked == null) return;
       final p = await SharedPreferences.getInstance();
       await p.setString(_kPhoto, picked.path);
+      ProfileStore.photoPath.value = picked.path;
       if (!mounted) return;
       setState(() => _photo = File(picked.path));
       _snack('Foto profil diperbarui.');
@@ -146,7 +149,7 @@ class _ProfilePageState extends State<ProfilePage> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _artists.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (_, i) => ArtistAvatar(name: _artists[i]),
             ),
           ),

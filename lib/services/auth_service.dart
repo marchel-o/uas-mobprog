@@ -1,56 +1,70 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
-  static const _kName = 'user_name';
-  static const _kEmail = 'user_email';
-  static const _kPass = 'user_password';
-  static const _kSession = 'is_logged_in';
+  SupabaseClient get _client => Supabase.instance.client;
 
   Future<bool> isLoggedIn() async {
-    final p = await SharedPreferences.getInstance();
-    return p.getBool(_kSession) ?? false;
+    final user = _client.auth.currentUser;
+    return user != null && !user.isAnonymous;
   }
 
   Future<String> currentName() async {
-    final p = await SharedPreferences.getInstance();
-    return p.getString(_kName) ?? '';
+    final name = _client.auth.currentUser?.userMetadata?['name'];
+    return name is String ? name : '';
   }
 
+  /// Return null kalau sukses, atau pesan error.
   Future<String?> register({
     required String name,
     required String email,
     required String password,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 500)); 
-    final p = await SharedPreferences.getInstance();
-    await p.setString(_kName, name.trim());
-    await p.setString(_kEmail, email.trim().toLowerCase());
-    await p.setString(_kPass, password);
-    await p.setBool(_kSession, true);
-    return null;
+    try {
+      final res = await _client.auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {'name': name.trim()},
+      );
+      if (res.session == null) {
+        return 'Akun dibuat. Cek email lo untuk konfirmasi, lalu masuk.';
+      }
+      return null;
+    } on AuthException catch (e) {
+      return _pesan(e);
+    } catch (_) {
+      return 'Tidak bisa terhubung ke server.';
+    }
   }
 
+  /// Return null kalau sukses, atau pesan error.
   Future<String?> login({
     required String email,
     required String password,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 500)); 
-    final p = await SharedPreferences.getInstance();
-    final savedEmail = p.getString(_kEmail);
-    if (savedEmail == null) {
-      return 'Belum ada akun di perangkat ini. Buat akun dulu.';
+    try {
+      await _client.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+      return null;
+    } on AuthException catch (e) {
+      return _pesan(e);
+    } catch (_) {
+      return 'Tidak bisa terhubung ke server.';
     }
-    if (savedEmail != email.trim().toLowerCase() ||
-        p.getString(_kPass) != password) {
-      return 'Email atau sandi salah.';
-    }
-    await p.setBool(_kSession, true);
-    return null;
   }
 
   Future<void> logout() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setBool(_kSession, false);
+    await _client.auth.signOut();
+    try {
+      await _client.auth.signInAnonymously();
+    } catch (_) {}
+  }
+
+  String _pesan(AuthException e) {
+    final m = e.message.toLowerCase();
+    if (m.contains('invalid login')) return 'Email atau sandi salah.';
+    if (m.contains('already registered')) return 'Email sudah terdaftar.';
+    return e.message;
   }
 }
