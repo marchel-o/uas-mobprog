@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 3 — LibraryItemTile
-/// Satu baris item di halaman Library, bisa untuk playlist, artis, atau album.
-/// [type] menentukan bentuk cover: 'artist' -> bulat, selain itu -> kotak.
+
 class LibraryItemTile extends StatelessWidget {
   final String title;
   final String subtitle; // contoh: "Playlist • 24 lagu" / "Artis"

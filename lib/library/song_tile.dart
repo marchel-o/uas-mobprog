@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 5 — SongTile
-/// Satu baris lagu di dalam PlaylistDetailPage: nomor urut, judul, artis,
-/// dan menu titik tiga (more options).
+
 class SongTile extends StatelessWidget {
   final int number;
   final String title;

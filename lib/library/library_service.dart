@@ -1,18 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// LibraryService — semua akses Supabase untuk halaman Library & Playlist.
-///
-/// Dua sumber data yang dipakai (hasil diskusi tim):
-/// - "Liked Songs"  -> SELALU dari tabel `user_saved_songs` (join ke `songs`),
-///                     konsisten dengan tombol hati di Home (lib/home/song_list.dart).
-/// - Playlist biasa -> SELALU dari tabel `playlists` (category = 'user_created',
-///                     milik user yang login) + `playlist_songs` (join ke `songs`).
-///
-/// Baris "Liked Songs" yang sempat ikut ter-seed di tabel `playlists`
-/// (category: 'recent', user_id: null) TIDAK dipakai oleh service ini.
-/// Tolong diingatkan ke yang pegang seed data supaya baris itu dibuang, karena
-/// category 'recent' bisa ikut muncul di rail "Recently Played" Home untuk
-/// semua user.
+
 class LibraryService {
   final SupabaseClient _client;
 

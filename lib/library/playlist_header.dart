@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 4 — PlaylistHeader
-/// Cover besar + judul + info (pembuat, jumlah lagu, durasi) di PlaylistDetailPage.
+
 class PlaylistHeader extends StatelessWidget {
   final String title;
   final String creator;

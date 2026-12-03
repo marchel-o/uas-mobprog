@@ -4,18 +4,14 @@ import 'package:flutter_application_3/library/playlist_action_bar.dart';
 import 'package:flutter_application_3/library/playlist_header.dart';
 import 'package:flutter_application_3/library/song_tile.dart';
 
-/// PlaylistDetailPage — halaman detail satu playlist, ATAU halaman
-/// "Liked Songs" (lihat [isLikedSongs]). Dibuka dari LibraryItemTile lewat
-/// Navigator.push, jadi halaman ini punya Scaffold + AppBar sendiri.
+
 class PlaylistDetailPage extends StatefulWidget {
   final String title;
 
-  /// Id baris di tabel `playlists`. Null kalau ini halaman Liked Songs,
-  /// karena Liked Songs bukan baris di tabel `playlists`.
+  
   final String? playlistId;
 
-  /// true -> lagu diambil dari `user_saved_songs` (Liked Songs).
-  /// false -> lagu diambil dari `playlist_songs` berdasarkan [playlistId].
+  
   final bool isLikedSongs;
 
   const PlaylistDetailPage({

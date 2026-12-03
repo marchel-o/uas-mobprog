@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 2 — LibraryFilterChips
-/// Baris chip untuk memfilter isi Library (Playlist, Artis, Album, Downloaded).
-/// State "chip mana yang aktif" disimpan oleh parent (LibraryPage),
-/// jadi widget ini murni StatelessWidget yang menerima [selectedIndex]
-/// dan melaporkan balik lewat [onSelected].
+
 class LibraryFilterChips extends StatelessWidget {
   final List<String> filters;
   final int selectedIndex;

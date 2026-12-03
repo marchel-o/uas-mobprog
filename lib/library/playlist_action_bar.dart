@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 6 — PlaylistActionBar
-/// Baris tombol aksi di PlaylistDetailPage: download, shuffle, dan tombol
-/// play besar berwarna hijau khas Spotify.
+
 class PlaylistActionBar extends StatelessWidget {
   final bool isDownloaded;
   final bool isShuffleOn;

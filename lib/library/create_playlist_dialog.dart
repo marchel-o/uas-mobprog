@@ -1,21 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Widget 7 — CreatePlaylistDialog
-/// Dialog untuk membuat playlist baru (nama + deskripsi opsional).
-///
-/// [onCreate] sekarang async: dialog menunggu hasilnya sebelum menutup diri,
-/// supaya kalau insert ke Supabase gagal (koneksi putus, dsb.) pengguna lihat
-/// pesan error dan form tidak hilang begitu saja.
-///
-/// Catatan: input teks & tombol di sini sengaja dibuat sendiri (plain
-/// TextField/ElevatedButton) supaya widget ini tidak bergantung pada
-/// CustomTextField / PrimaryButton milik Anggota 5. Begitu widget mereka
-/// sudah jadi, tinggal ganti TextField -> CustomTextField dan
-/// ElevatedButton -> PrimaryButton tanpa mengubah logikanya.
+
 class CreatePlaylistDialog extends StatefulWidget {
-  /// Dipanggil saat tombol "Buat" ditekan dengan nama & deskripsi yang
-  /// diisi. Kembalikan/lempar error (throw) kalau gagal — dialog akan
-  /// menampilkan [errorText] dan tidak menutup diri.
+  
   final Future<void> Function(String name, String description) onCreate;
 
   const CreatePlaylistDialog({
@@ -23,8 +10,7 @@ class CreatePlaylistDialog extends StatefulWidget {
     required this.onCreate,
   });
 
-  /// Helper supaya pemanggilan dialog ini singkat:
-  /// `CreatePlaylistDialog.show(context, onCreate: (name, desc) async { ... });`
+  
   static Future<void> show(
     BuildContext context, {
     required Future<void> Function(String name, String description) onCreate,

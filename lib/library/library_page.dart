@@ -38,9 +38,7 @@ class _LibraryPageState extends State<LibraryPage> {
     });
 
     try {
-      // "Liked Songs" dan playlist biasa diambil dari dua sumber berbeda
-      // (lihat catatan di LibraryService), lalu digabung jadi satu list
-      // untuk ditampilkan.
+      
       final results = await Future.wait([
         _service.fetchLikedSongsCount(),
         _service.fetchMyPlaylists(),

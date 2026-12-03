@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Widget 1 — LibraryHeader
-/// Judul "Your Library" + tombol tambah (untuk membuat playlist baru).
+
 class LibraryHeader extends StatelessWidget {
   final VoidCallback onAddTap;
 
