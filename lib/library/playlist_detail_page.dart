@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_3/features/player/player_provider.dart';
+import 'package:flutter_application_3/library/download_store.dart';
 import 'package:flutter_application_3/library/library_service.dart';
 import 'package:flutter_application_3/library/playlist_action_bar.dart';
 import 'package:flutter_application_3/library/playlist_header.dart';
@@ -33,15 +35,16 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
 
   bool _isLoading = true;
   String? _errorText;
-  bool _isDownloaded = false;
-  bool _isShuffleOn = false;
-  int _playingIndex = -1;
 
   List<Map<String, dynamic>> _songs = [];
+
+  
+  String get _downloadKey => widget.playlistId ?? DownloadStore.likedSongsKey;
 
   @override
   void initState() {
     super.initState();
+    DownloadStore.load();
     _loadSongs();
   }
 
@@ -69,6 +72,17 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
       });
     }
   }
+
+  
+  Song _toSong(Map<String, dynamic> song) => Song(
+        id: song['id']?.toString() ?? '',
+        title: song['title']?.toString() ?? '',
+        artistName: song['artist']?.toString() ?? '',
+        albumTitle: '',
+        coverUrl: song['cover_url']?.toString() ?? '',
+        previewUrl: song['audio_url']?.toString() ?? '',
+        durationSec: (song['duration_second'] as int?) ?? 0,
+      );
 
   String get _totalDurationLabel {
     final totalSeconds = _songs.fold<int>(
@@ -113,6 +127,10 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
   }
 
   Widget _buildContent() {
+    // queue dibentuk sekali di sini, sama seperti `queue` di song_list.dart,
+    // supaya tombol next/previous di player jalan di sepanjang isi playlist.
+    final queue = [for (final song in _songs) _toSong(song)];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -132,14 +150,23 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
           totalDuration: _totalDurationLabel,
         ),
         const SizedBox(height: 20),
-        PlaylistActionBar(
-          isDownloaded: _isDownloaded,
-          isShuffleOn: _isShuffleOn,
-          onDownloadTap: () => setState(() => _isDownloaded = !_isDownloaded),
-          onShuffleTap: () => setState(() => _isShuffleOn = !_isShuffleOn),
-          onPlayTap: () => setState(() => _playingIndex = 0),
-          // TODO: sambungkan ke PlayerProvider.instance.playSong(...) milik
-          // Anggota 3 begitu Song model dipindah keluar dari folder dev/.
+        
+        AnimatedBuilder(
+          animation: Listenable.merge([PlayerProvider.instance, DownloadStore.downloadedIds]),
+          builder: (context, _) {
+            return PlaylistActionBar(
+              isDownloaded: DownloadStore.isDownloaded(_downloadKey),
+              isShuffleOn: PlayerProvider.instance.shuffleOn,
+              onDownloadTap: () => DownloadStore.setDownloaded(
+                _downloadKey,
+                !DownloadStore.isDownloaded(_downloadKey),
+              ),
+              onShuffleTap: () => PlayerProvider.instance.toggleShuffle(),
+              onPlayTap: queue.isEmpty
+                  ? () {}
+                  : () => PlayerProvider.instance.playSong(queue.first, queue: queue),
+            );
+          },
         ),
         const SizedBox(height: 16),
         if (_songs.isEmpty)
@@ -150,21 +177,34 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
             ),
           )
         else
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _songs.length,
-            itemBuilder: (context, index) {
-              final song = _songs[index];
-              return SongTile(
-                number: index + 1,
-                title: song['title'] as String,
-                artist: song['artist'] as String,
-                isPlaying: index == _playingIndex,
-                onTap: () => setState(() => _playingIndex = index),
-                onMoreTap: () {
-                  // TODO: integrasikan dengan menu aksi lagu (hapus dari
-                  // playlist via _service.removeSongFromPlaylist, dsb.)
+          AnimatedBuilder(
+            animation: PlayerProvider.instance,
+            builder: (context, _) {
+              final currentId = PlayerProvider.instance.currentSong?.id;
+              final isPlayerActive = PlayerProvider.instance.isPlaying;
+
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _songs.length,
+                itemBuilder: (context, index) {
+                  final song = _songs[index];
+                  final isThisPlaying = isPlayerActive && queue[index].id == currentId;
+
+                  return SongTile(
+                    number: index + 1,
+                    title: song['title'] as String,
+                    artist: song['artist'] as String,
+                    isPlaying: isThisPlaying,
+                    onTap: () => PlayerProvider.instance.playSong(
+                      queue[index],
+                      queue: queue,
+                    ),
+                    onMoreTap: () {
+                      // TODO: integrasikan dengan menu aksi lagu (hapus dari
+                      // playlist via _service.removeSongFromPlaylist, dsb.)
+                    },
+                  );
                 },
               );
             },

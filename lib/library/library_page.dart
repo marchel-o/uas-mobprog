@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/library/create_playlist_dialog.dart';
+import 'package:flutter_application_3/library/download_store.dart';
 import 'package:flutter_application_3/library/library_filter_chips.dart';
 import 'package:flutter_application_3/library/library_header.dart';
 import 'package:flutter_application_3/library/library_item_tile.dart';
@@ -28,6 +29,7 @@ class _LibraryPageState extends State<LibraryPage> {
   @override
   void initState() {
     super.initState();
+    DownloadStore.load();
     _loadLibrary();
   }
 
@@ -50,6 +52,7 @@ class _LibraryPageState extends State<LibraryPage> {
       final items = <Map<String, dynamic>>[
         {
           'id': null, // "Liked Songs" bukan baris di tabel playlists
+          'downloadKey': DownloadStore.likedSongsKey,
           'title': 'Liked Songs',
           'subtitle': 'Playlist • $likedCount lagu',
           'type': 'playlist',
@@ -59,6 +62,7 @@ class _LibraryPageState extends State<LibraryPage> {
         },
         ...myPlaylists.map((p) => {
               'id': p['id'],
+              'downloadKey': p['id'] as String,
               'title': p['title'],
               'subtitle': 'Playlist', // jumlah lagu di-load lazy di bawah
               'type': 'playlist',
@@ -99,15 +103,19 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
-  List<Map<String, dynamic>> get _filteredItems {
-    final filterType = switch (_selectedFilter) {
-      1 => 'artist',
-      2 => 'album',
-      3 => 'downloaded',
-      _ => null,
-    };
-    if (filterType == null) return _items;
-    return _items.where((item) => item['type'] == filterType).toList();
+  List<Map<String, dynamic>> _filteredItems(Set<String> downloadedIds) {
+    switch (_selectedFilter) {
+      case 1: // Artis — belum ada sumber datanya sama sekali (lihat catatan
+        return _items.where((item) => item['type'] == 'artist').toList();
+      case 2: // Album — sama, belum ada sumber datanya
+        return _items.where((item) => item['type'] == 'album').toList();
+      case 3: // Downloaded — dari DownloadStore, bukan field 'type'
+        return _items
+            .where((item) => downloadedIds.contains(item['downloadKey']))
+            .toList();
+      default: // Playlist
+        return _items;
+    }
   }
 
   void _handleAddPlaylist() {
@@ -123,6 +131,7 @@ class _LibraryPageState extends State<LibraryPage> {
           _items.insert(1, {
             // index 0 selalu "Liked Songs" yang di-pin
             'id': created['id'],
+            'downloadKey': created['id'] as String,
             'title': created['title'],
             'subtitle': 'Playlist • 0 lagu',
             'type': 'playlist',
@@ -181,26 +190,37 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
               ),
             )
-          else if (_filteredItems.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Text(
-                  'Belum ada item di kategori ini',
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
-            )
           else
-            ..._filteredItems.map(
-              (item) => LibraryItemTile(
-                title: item['title'] as String,
-                subtitle: item['subtitle'] as String,
-                type: item['type'] as String,
-                coverUrl: item['coverUrl'] as String?,
-                isPinned: item['pinned'] as bool,
-                onTap: () => _openPlaylist(item),
-              ),
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: DownloadStore.downloadedIds,
+              builder: (context, downloadedIds, _) {
+                final items = _filteredItems(downloadedIds);
+                if (items.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(
+                      child: Text(
+                        'Belum ada item di kategori ini',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ),
+                  );
+                }
+                return Column(
+                  children: items
+                      .map(
+                        (item) => LibraryItemTile(
+                          title: item['title'] as String,
+                          subtitle: item['subtitle'] as String,
+                          type: item['type'] as String,
+                          coverUrl: item['coverUrl'] as String?,
+                          isPinned: item['pinned'] as bool,
+                          onTap: () => _openPlaylist(item),
+                        ),
+                      )
+                      .toList(),
+                );
+              },
             ),
         ],
       ),
